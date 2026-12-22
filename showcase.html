@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard showcase — Dr3amy Pages</title>
+<link rel="icon" href="/brand.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: #f0eef8;
+    color: #1a1628;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+  .blobs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.5; animation: drift 14s ease-in-out infinite alternate; }
+  .blob-1 { width: 480px; height: 480px; background: #c4b5fd; top: -100px; left: -80px; }
+  .blob-2 { width: 380px; height: 380px; background: #fbcfe8; top: 5%; right: -60px; animation-delay: -4s; }
+  .blob-3 { width: 300px; height: 300px; background: #a5f3fc; bottom: 10%; left: 15%; animation-delay: -8s; }
+  @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(30px,20px) scale(1.06); } }
+
+  .glass {
+    background: rgba(255,255,255,0.5);
+    backdrop-filter: blur(24px) saturate(1.6);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    border: 1px solid rgba(255,255,255,0.7);
+    box-shadow: 0 4px 32px rgba(120,80,200,0.08), inset 0 1px 0 rgba(255,255,255,0.9);
+  }
+
+  header, main { position: relative; z-index: 1; }
+
+  /* ── LOGIN ── */
+  #loginScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; position: relative; z-index: 1; }
+  .login-card { border-radius: 24px; padding: 40px 34px; width: 100%; max-width: 400px; text-align: center; }
+  .login-card .moon { font-size: 2.2rem; margin-bottom: 16px; display: block; }
+  .login-card h1 { font-family: 'Fraunces', serif; font-size: 1.6rem; font-weight: 500; margin-bottom: 6px; color: #0f0a1e; }
+  .login-card h1 em { color: #7c3aed; font-style: normal; }
+  .login-card p { color: #4b3f72; font-size: 0.9rem; line-height: 1.55; margin-bottom: 26px; }
+  .login-card label { display: block; text-align: left; font-size: 0.8rem; color: #6d28d9; margin-bottom: 6px; font-weight: 500; }
+  .login-card input {
+    width: 100%; background: rgba(255,255,255,0.6); border: 1px solid rgba(167,139,250,0.35);
+    color: #1a1628; padding: 12px 14px; border-radius: 12px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; outline: none; margin-bottom: 10px;
+  }
+  .login-card input:focus { border-color: #a855f7; }
+  .login-card .hint { font-size: 0.76rem; color: #7c69a8; margin-bottom: 20px; text-align: left; line-height: 1.5; }
+  .login-card .hint a { color: #7c3aed; }
+  .btn-primary {
+    width: 100%; color: #fff; border: none; padding: 13px; border-radius: 12px;
+    font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    background: linear-gradient(135deg, #6d28d9, #a855f7, #ec4899);
+    box-shadow: 0 4px 20px rgba(124,58,237,0.35);
+  }
+  #loginError { color: #dc2626; font-size: 0.82rem; margin-top: 12px; min-height: 18px; font-family: 'IBM Plex Mono', monospace; }
+
+  /* ── APP SHELL ── */
+  #app { display: none; }
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 24px; max-width: 980px; margin: 0 auto;
+  }
+  .brand { font-family: 'Fraunces', serif; font-size: 1.1rem; color: #0f0a1e; }
+  .brand em { color: #7c3aed; font-style: normal; }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .avatar-pill { display: flex; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 14px 6px 6px; font-size: 0.82rem; }
+  .avatar-pill img { width: 24px; height: 24px; border-radius: 50%; }
+  .avatar-pill span { color: #4b3f72; }
+  button.signout {
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(167,139,250,0.3); color: #6d28d9; padding: 7px 13px; border-radius: 999px; cursor: pointer;
+  }
+
+  main { max-width: 980px; margin: 0 auto; padding: 24px 24px 100px; }
+
+  /* tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 28px; }
+  .tab {
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; font-weight: 500;
+    padding: 10px 20px; border-radius: 999px; cursor: pointer; border: 1px solid transparent;
+    color: #6d28d9; background: rgba(255,255,255,0.35);
+  }
+  .tab.active { background: linear-gradient(135deg, #6d28d9, #a855f7); color: #fff; box-shadow: 0 2px 14px rgba(124,58,237,0.35); }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── PAGES VIEW ── */
+  .stats { display: flex; gap: 14px; margin-bottom: 24px; flex-wrap: wrap; }
+  .stat { border-radius: 16px; padding: 16px 22px; flex: 1; min-width: 130px; }
+  .stat .val { font-family: 'IBM Plex Mono', monospace; font-size: 1.7rem; color: #7c3aed; font-weight: 600; }
+  .stat .key { font-size: 0.78rem; color: #6d28d9; margin-top: 2px; }
+
+  .pages-grid { display: grid; gap: 12px; }
+  .page-card { border-radius: 16px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .page-info { flex: 1; min-width: 0; }
+  .page-slug { font-family: 'IBM Plex Mono', monospace; font-size: 0.9rem; color: #1a1628; margin-bottom: 4px; }
+  .page-url { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; color: #7c69a8; }
+  .page-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .btn-icon {
+    background: rgba(255,255,255,0.55); border: 1px solid rgba(167,139,250,0.3); color: #5b21b6;
+    padding: 7px 13px; border-radius: 9px; font-size: 0.8rem; font-family: 'IBM Plex Mono', monospace;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn-icon:hover { background: rgba(255,255,255,0.85); }
+  .btn-delete:hover { border-color: #dc2626; color: #dc2626; }
+
+  .empty { text-align: center; padding: 60px 24px; color: #6d28d9; border-radius: 20px; }
+  .empty .moon { font-size: 2.5rem; display: block; margin-bottom: 14px; opacity: 0.6; }
+  .empty p { margin-bottom: 20px; color: #4b3f72; }
+  .empty a {
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; color: #fff;
+    background: linear-gradient(135deg, #6d28d9, #a855f7); padding: 11px 22px; border-radius: 999px;
+    text-decoration: none; font-weight: 600; display: inline-block;
+  }
+  .loading { text-align: center; padding: 60px 24px; color: #6d28d9; font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem; }
+
+  /* ── NEW/EDIT VIEW ── */
+  .panel { border-radius: 18px; padding: 22px; margin-bottom: 16px; }
+  .panel-title { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: #7c3aed; margin-bottom: 16px; font-weight: 600; }
+  label { display: block; font-size: 0.82rem; color: #5b21b6; margin-bottom: 6px; font-weight: 500; }
+  input[type=text], select {
+    width: 100%; background: rgba(255,255,255,0.6); border: 1px solid rgba(167,139,250,0.3);
+    color: #1a1628; padding: 11px 13px; border-radius: 10px; font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.87rem; outline: none;
+  }
+  input[type=text]:focus, select:focus, textarea:focus { border-color: #a855f7; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 200px; }
+  .prefix { font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; color: #7c69a8; margin-top: 6px; }
+  textarea {
+    width: 100%; min-height: 300px; background: rgba(255,255,255,0.5); border: 1px solid rgba(167,139,250,0.3);
+    color: #1a1628; padding: 16px; border-radius: 12px; font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem; line-height: 1.55; resize: vertical; outline: none;
+  }
+  .templates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+  .template-choice {
+    border-radius: 12px; padding: 14px 12px; cursor: pointer; text-align: center;
+    background: rgba(255,255,255,0.4); border: 1px solid rgba(167,139,250,0.25);
+    font-size: 0.82rem; color: #4b3f72; transition: all .15s ease;
+  }
+  .template-choice .emoji { font-size: 1.3rem; display: block; margin-bottom: 6px; }
+  .template-choice:hover { background: rgba(255,255,255,0.7); }
+  .template-choice.selected { background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(236,72,153,0.15)); border-color: #a855f7; color: #5b21b6; font-weight: 600; }
+  .file-drop {
+    border: 1.5px dashed rgba(167,139,250,0.4); border-radius: 12px; padding: 20px; text-align: center;
+    color: #7c69a8; font-size: 0.85rem; cursor: pointer;
+  }
+  .file-drop:hover { border-color: #a855f7; color: #5b21b6; }
+  button {
+    font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 0.88rem; border: none;
+    padding: 12px 24px; border-radius: 12px; cursor: pointer;
+  }
+  button.primary { background: linear-gradient(135deg, #6d28d9, #a855f7, #ec4899); color: #fff; box-shadow: 0 4px 20px rgba(124,58,237,0.35); }
+  button.primary:disabled { opacity: 0.45; }
+  button.ghost { background: rgba(255,255,255,0.5); color: #5b21b6; border: 1px solid rgba(167,139,250,0.3); }
+  .actions-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+  #status { font-family: 'IBM Plex Mono', monospace; font-size: 0.84rem; min-height: 20px; margin-top: 14px; }
+  #status.ok { color: #059669; }
+  #status.err { color: #dc2626; }
+  a.result { color: #7c3aed; word-break: break-all; }
+
+  /* modal + toast */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100; background: rgba(15,10,30,0.4); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+  .modal { border-radius: 20px; padding: 30px; max-width: 360px; width: 100%; text-align: center; }
+  .modal h3 { font-family: 'Fraunces', serif; font-size: 1.2rem; margin-bottom: 8px; color: #0f0a1e; }
+  .modal p { color: #4b3f72; font-size: 0.88rem; margin-bottom: 22px; line-height: 1.5; }
+  .modal .modal-actions { display: flex; gap: 10px; }
+  .modal .modal-actions button { flex: 1; padding: 11px; border-radius: 10px; }
+  .modal .cancel { background: rgba(255,255,255,0.6); color: #1a1628; }
+  .modal .confirm { background: #dc2626; color: #fff; }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 999;
+    padding: 12px 22px; border-radius: 999px; font-family: 'IBM Plex Mono', monospace; font-size: 0.83rem;
+    opacity: 0; transition: opacity .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  .toast.ok { color: #059669; }
+  .toast.err { color: #dc2626; }
+</style>
+<link rel="stylesheet" href="/ui.css">
+<style>
+#app{display:block}.demo-avatar{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#e6e0f5;color:#4936a4!important;font-weight:700}.demo-badge{font-size:12px;color:#605e58;border:1px solid #e5e3df;border-radius:8px;padding:8px 12px;background:#fff}.demo-thumb{width:42px;height:42px;display:grid;place-items:center;border-radius:10px;background:#e6e0f5;color:#4936a4;flex-shrink:0}.page-card:nth-child(2) .demo-thumb{background:#d9f3e1;color:#24623c}.page-card:nth-child(3) .demo-thumb{background:#ffe8d4;color:#793400}.page-card:nth-child(4) .demo-thumb{background:#dcecfa;color:#315a86}.demo-pages{display:grid;gap:12px}.demo-tabs button{cursor:default}.demo-note{color:#66645f;font-size:13px;margin:18px 0 0}
+</style></head><body class="dashboard"><div id="app"><nav>
+    <a class="brand" href="/"><img class="brand-image" src="/brand.svg" alt="" width="40" height="40"><span>Dr3amy Pages</span></a>
+    <div class="nav-right">
+      <div class="avatar-pill glass"><span class="demo-avatar">D</span><span>dr3amy</span></div>
+      <span class="demo-badge">Showcase</span>
+    </div>
+  </nav>
+<main>
+<div class="tabs demo-tabs"><button class="tab active" type="button">My Pages</button><a class="tab" href="/dashboard.html">＋ New Page</a></div>
+<div class="view-heading"><h1>My Pages</h1><p>View and manage your published pages.</p></div>
+<div class="stats">
+<div class="stat glass"><div class="val">4</div><div class="key">pages published</div></div>
+<div class="stat glass"><div class="val" style="font-size:1rem">dr3amy/dr3amy-pages</div><div class="key">storage repo</div></div>
+</div>
+<div class="demo-pages">
+<div class="page-card glass"><div class="demo-thumb" aria-hidden="true">▤</div><div class="page-info"><div class="page-slug">portfolio</div><div class="page-url">dr3amy.creepers.pro/p/portfolio/</div></div><div class="page-actions"><span class="btn-icon">↗ View</span><span class="btn-icon">✎ Edit</span><span class="btn-icon btn-delete">✕ Delete</span></div></div><div class="page-card glass"><div class="demo-thumb" aria-hidden="true">▤</div><div class="page-info"><div class="page-slug">link-in-bio</div><div class="page-url">dr3amy.creepers.pro/p/link-in-bio/</div></div><div class="page-actions"><span class="btn-icon">↗ View</span><span class="btn-icon">✎ Edit</span><span class="btn-icon btn-delete">✕ Delete</span></div></div><div class="page-card glass"><div class="demo-thumb" aria-hidden="true">▤</div><div class="page-info"><div class="page-slug">studio-notes</div><div class="page-url">dr3amy.creepers.pro/p/studio-notes/</div></div><div class="page-actions"><span class="btn-icon">↗ View</span><span class="btn-icon">✎ Edit</span><span class="btn-icon btn-delete">✕ Delete</span></div></div><div class="page-card glass"><div class="demo-thumb" aria-hidden="true">▤</div><div class="page-info"><div class="page-slug">event-page</div><div class="page-url">dr3amy.creepers.pro/p/event-page/</div></div><div class="page-actions"><span class="btn-icon">↗ View</span><span class="btn-icon">✎ Edit</span><span class="btn-icon btn-delete">✕ Delete</span></div></div></div></main></div></body></html>

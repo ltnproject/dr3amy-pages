@@ -186,16 +186,18 @@
   .toast.ok { color: #059669; }
   .toast.err { color: #dc2626; }
 </style>
+<link rel="icon" href="/brand.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/ui.css">
 </head>
-<body>
+<body class="dashboard">
 
 <div class="blobs"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
 
 <!-- LOGIN -->
 <div id="loginScreen">
   <div class="login-card glass">
-    <span class="moon">🌙</span>
-    <h1>dr<em>3</em>amy pages</h1>
+    <span class="moon"><img class="brand-image" src="/brand.svg" alt="" width="40" height="40"></span>
+    <h1>Dr3amy Pages</h1>
     <p>Sign in with GitHub to publish and manage your pages.</p>
 
     <a href="https://dr3amy-pages.rachatapanapitakkun-mail2.workers.dev/auth/github" class="btn-primary" id="githubSigninBtn" style="display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;margin-bottom:16px">
@@ -228,7 +230,7 @@
 <!-- APP -->
 <div id="app">
   <nav>
-    <a class="brand" href="/">dr<em>3</em>amy pages</a>
+    <a class="brand" href="/"><img class="brand-image" src="/brand.svg" alt="" width="40" height="40"><span>Dr3amy Pages</span></a>
     <div class="nav-right">
       <div class="avatar-pill glass"><img id="userAvatar" src="" alt=""><span id="userName"></span></div>
       <button class="signout" id="signoutBtn">Sign out</button>
@@ -236,13 +238,14 @@
   </nav>
 
   <main>
-    <div class="tabs">
-      <div class="tab active" id="tabPages" onclick="switchTab('pages')">My Pages</div>
-      <div class="tab" id="tabNew" onclick="switchTab('new')">+ New Page</div>
+    <div class="tabs" aria-label="Dashboard views">
+      <button type="button" class="tab active" id="tabPages" aria-pressed="true" onclick="switchTab('pages')">My Pages</button>
+      <button type="button" class="tab" id="tabNew" aria-pressed="false" onclick="switchTab('new')">＋ New Page</button>
     </div>
 
     <!-- PAGES VIEW -->
     <div class="view active" id="viewPages">
+      <div class="view-heading"><h1>My Pages</h1><p>View and manage your published pages.</p></div>
       <div class="stats">
         <div class="stat glass"><div class="val" id="statCount">—</div><div class="key">pages published</div></div>
         <div class="stat glass"><div class="val" id="statRepo" style="font-size:1rem">—</div><div class="key">storage repo</div></div>
@@ -252,14 +255,21 @@
 
     <!-- NEW/EDIT VIEW -->
     <div class="view" id="viewNew">
+      <div class="view-heading"><h1>New Page</h1><p>Choose a starting point, edit your HTML, and publish.</p></div>
       <div class="panel glass">
         <p class="panel-title">Start from</p>
         <div class="templates-grid" id="templateGrid"></div>
       </div>
 
+      <div class="panel glass" id="templateSetup" hidden>
+        <p class="panel-title" id="templateSetupTitle">Template settings</p>
+        <p class="setup-hint">Fill in these details to customize your page.</p>
+        <div class="setup-fields" id="templateFields"></div>
+      </div>
+
       <div class="panel glass" id="uploadPanel" style="display:none">
         <p class="panel-title">Upload</p>
-        <div class="file-drop" id="dropZone">Tap to choose a .html file, or drag it here</div>
+        <button type="button" class="file-drop" id="dropZone">Choose a .html file, or drag it here</button>
         <input type="file" id="fileInput" accept=".html,text/html" style="display:none">
       </div>
 
@@ -270,8 +280,10 @@
       </div>
 
       <div class="panel glass">
-        <p class="panel-title">HTML</p>
-        <textarea id="editor" spellcheck="false"></textarea>
+        <details id="htmlDetails">
+          <summary class="panel-title">Advanced HTML editor</summary>
+          <textarea id="editor" spellcheck="false" aria-label="Page HTML"></textarea>
+        </details>
       </div>
 
       <div class="panel glass">
@@ -300,6 +312,7 @@
 
 <div class="toast glass" id="toast"></div>
 
+<script src="/template-fields.js"></script>
 <script>
 const GITHUB_API = "https://api.github.com";
 const REPO_NAME = "dr3amy-pages";
@@ -514,14 +527,16 @@ const templates = {
 
 const templateGrid = document.getElementById("templateGrid");
 Object.entries(templates).forEach(([key, t]) => {
-  const el = document.createElement("div");
+  const el = document.createElement("button");
+  el.type = "button";
   el.className = "template-choice";
   el.dataset.key = key;
   el.innerHTML = `<span class="emoji">${t.emoji}</span>${t.label}`;
   el.addEventListener("click", () => selectTemplate(key));
   templateGrid.appendChild(el);
 });
-const uploadChoice = document.createElement("div");
+const uploadChoice = document.createElement("button");
+  uploadChoice.type = "button";
 uploadChoice.className = "template-choice";
 uploadChoice.dataset.key = "upload";
 uploadChoice.innerHTML = `<span class="emoji">📤</span>Upload file`;
@@ -532,9 +547,14 @@ const editor = document.getElementById("editor");
 const uploadPanel = document.getElementById("uploadPanel");
 
 function selectTemplate(key) {
-  document.querySelectorAll(".template-choice").forEach(el => el.classList.toggle("selected", el.dataset.key === key));
+  document.querySelectorAll(".template-choice").forEach(el => {
+      const selected = el.dataset.key === key;
+      el.classList.toggle("selected", selected);
+      el.setAttribute("aria-pressed", String(selected));
+    });
   uploadPanel.style.display = key === "upload" ? "block" : "none";
   if (key !== "upload" && templates[key]) editor.value = templates[key].html;
+  showTemplateFields(key);
 }
 selectTemplate("minimal");
 
@@ -553,6 +573,8 @@ function handleFile(file) {
 
 // ── TABS ──
 function switchTab(name) {
+    document.getElementById("tabPages").setAttribute("aria-pressed", String(name === "pages"));
+    document.getElementById("tabNew").setAttribute("aria-pressed", String(name === "new"));
   document.getElementById("tabPages").classList.toggle("active", name === "pages");
   document.getElementById("tabNew").classList.toggle("active", name === "new");
   document.getElementById("viewPages").classList.toggle("active", name === "pages");
@@ -655,6 +677,7 @@ function applyRigelHandoff() {
   if (!draft && location.hash !== "#new") return;
   switchTab("new");
   if (draft && typeof draft.html === "string") {
+    showTemplateFields(null);
     editor.value = draft.html;
     if (typeof draft.slug === "string" && draft.slug) {
       slugInput.value = slugify(draft.slug);
@@ -708,8 +731,12 @@ async function editPage(slug) {
     const res = await ghGet(`/repos/${state.owner}/${REPO_NAME}/contents/p/${slug}/index.html`);
     if (!res.ok) throw new Error();
     const data = await res.json();
+    showTemplateFields(null);
     editor.value = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ""))));
-    document.querySelectorAll(".template-choice").forEach(el => el.classList.remove("selected"));
+    document.querySelectorAll(".template-choice").forEach(el => {
+      el.classList.remove("selected");
+      el.setAttribute("aria-pressed", "false");
+    });
     setStatus(`Editing /p/${slug}/ — make changes and hit Publish to save.`);
   } catch {
     setStatus("Couldn't load existing content.", "err");
@@ -767,6 +794,7 @@ const slugPreview = document.getElementById("slugPreview");
 slugInput.addEventListener("input", () => { slugPreview.textContent = slugify(slugInput.value) || "my-page"; });
 
 document.getElementById("previewBtn").addEventListener("click", () => {
+  if (!validateTemplateFields()) return;
   const w = window.open();
   w.document.write(editor.value);
   w.document.close();
@@ -836,6 +864,7 @@ function debugLog(msg) {
 }
 
 document.getElementById("publishBtn").addEventListener("click", async () => {
+  if (!validateTemplateFields()) return;
   const rawSlug = slugInput.value.trim();
   const html = editor.value;
   document.getElementById("debugBox").textContent = "";

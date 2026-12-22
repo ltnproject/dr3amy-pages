@@ -1,342 +1,160 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dr3amy Pages</title>
-<meta name="description" content="Publish beautiful pages in seconds. No server, no setup.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link
-  rel="describedby"
-  href="https://dr3amy.creepers.pro/llms.txt"
-  type="text/markdown"
->
-<style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-
-  body {
-    min-height: 100vh;
-    background: #f0eef8;
-    color: #1a1628;
-    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    overflow-x: hidden;
-  }
-
-  /* ── ambient blobs ── */
-  .blobs {
-    position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    overflow: hidden;
-  }
-  .blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.55;
-    animation: drift 14s ease-in-out infinite alternate;
-  }
-  .blob-1 { width: 520px; height: 520px; background: #c4b5fd; top: -100px; left: -80px; animation-delay: 0s; }
-  .blob-2 { width: 420px; height: 420px; background: #fbcfe8; top: 10%; right: -60px; animation-delay: -4s; }
-  .blob-3 { width: 340px; height: 340px; background: #a5f3fc; bottom: 15%; left: 20%; animation-delay: -8s; }
-  .blob-4 { width: 280px; height: 280px; background: #fde68a; bottom: -60px; right: 15%; animation-delay: -2s; }
-  @keyframes drift {
-    from { transform: translate(0, 0) scale(1); }
-    to   { transform: translate(30px, 20px) scale(1.06); }
-  }
-
-  /* ── glass util ── */
-  .glass {
-    background: rgba(255,255,255,0.45);
-    backdrop-filter: blur(24px) saturate(1.6);
-    -webkit-backdrop-filter: blur(24px) saturate(1.6);
-    border: 1px solid rgba(255,255,255,0.7);
-    box-shadow: 0 4px 32px rgba(120,80,200,0.08), inset 0 1px 0 rgba(255,255,255,0.9);
-  }
-  .glass-dark {
-    background: rgba(255,255,255,0.28);
-    backdrop-filter: blur(20px) saturate(1.4);
-    -webkit-backdrop-filter: blur(20px) saturate(1.4);
-    border: 1px solid rgba(255,255,255,0.55);
-    box-shadow: 0 2px 16px rgba(120,80,200,0.06), inset 0 1px 0 rgba(255,255,255,0.8);
-  }
-
-  /* ── layout ── */
-  header, main, footer { position: relative; z-index: 1; }
-
-  nav {
-    max-width: 1060px; margin: 0 auto;
-    padding: 22px 28px;
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .brand {
-    font-family: 'Fraunces', Georgia, serif;
-    font-size: 1.15rem; font-weight: 500;
-    color: #1a1628; letter-spacing: -0.01em;
-  }
-  .brand em { color: #7c3aed; font-style: normal; }
-  .nav-links { display: flex; align-items: center; gap: 10px; }
-  .nav-btn {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.8rem; font-weight: 500;
-    text-decoration: none; padding: 9px 18px;
-    border-radius: 999px;
-    transition: all .2s ease;
-  }
-  .nav-btn.ghost {
-    color: #5b21b6;
-    background: rgba(255,255,255,0.5);
-    border: 1px solid rgba(167,139,250,0.4);
-  }
-  .nav-btn.ghost:hover { background: rgba(255,255,255,0.75); }
-  .nav-btn.solid {
-    color: #fff;
-    background: linear-gradient(135deg, #7c3aed, #a855f7);
-    border: 1px solid rgba(167,139,250,0.3);
-    box-shadow: 0 2px 12px rgba(124,58,237,0.35);
-  }
-  .nav-btn.solid:hover { box-shadow: 0 4px 20px rgba(124,58,237,0.5); transform: translateY(-1px); }
-
-  /* ── hero ── */
-  .hero {
-    max-width: 860px; margin: 0 auto;
-    padding: 72px 28px 48px;
-    text-align: center;
-  }
-  .pill {
-    display: inline-flex; align-items: center; gap: 7px;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.75rem; color: #6d28d9;
-    padding: 6px 14px; border-radius: 999px;
-    margin-bottom: 24px;
-  }
-  .pill-dot {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: #a855f7;
-    box-shadow: 0 0 8px rgba(168,85,247,0.8);
-    animation: pulse 2s ease-in-out infinite;
-  }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-
-  h1 {
-    font-family: 'Fraunces', Georgia, serif;
-    font-size: clamp(2.8rem, 7vw, 5rem);
-    font-weight: 500; line-height: 1.05;
-    letter-spacing: -0.02em;
-    color: #0f0a1e;
-    margin-bottom: 20px;
-  }
-  h1 i { font-style: italic; font-weight: 300; color: #7c3aed; }
-  .lede {
-    font-size: 1.1rem; color: #4b3f72;
-    line-height: 1.65; max-width: 540px;
-    margin: 0 auto 36px;
-  }
-  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .btn-hero {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.9rem; font-weight: 500;
-    text-decoration: none; padding: 14px 28px;
-    border-radius: 14px; display: inline-block;
-    transition: all .2s ease;
-  }
-  .btn-hero.primary {
-    color: #fff;
-    background: linear-gradient(135deg, #6d28d9, #a855f7, #ec4899);
-    box-shadow: 0 4px 24px rgba(124,58,237,0.4), inset 0 1px 0 rgba(255,255,255,0.25);
-  }
-  .btn-hero.primary:hover { box-shadow: 0 8px 32px rgba(124,58,237,0.55); transform: translateY(-2px); }
-  .btn-hero.secondary {
-    color: #5b21b6;
-    background: rgba(255,255,255,0.6);
-    border: 1px solid rgba(167,139,250,0.5);
-    backdrop-filter: blur(12px);
-  }
-  .btn-hero.secondary:hover { background: rgba(255,255,255,0.85); transform: translateY(-1px); }
-
-  /* ── browser mockup ── */
-  .mockup-wrap {
-    max-width: 680px; margin: 60px auto 0;
-    border-radius: 20px; overflow: hidden;
-    box-shadow: 0 32px 80px rgba(100,60,200,0.2), 0 0 0 1px rgba(255,255,255,0.6);
-  }
-  .mockup-bar {
-    display: flex; align-items: center; gap: 7px;
-    padding: 13px 16px;
-    background: rgba(255,255,255,0.7);
-    backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(255,255,255,0.6);
-  }
-  .mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
-  .mockup-dot:nth-child(1) { background: #fc5753; }
-  .mockup-dot:nth-child(2) { background: #fdbc40; }
-  .mockup-dot:nth-child(3) { background: #33c748; }
-  .mockup-url {
-    margin-left: 10px; flex: 1;
-    background: rgba(255,255,255,0.55);
-    border: 1px solid rgba(167,139,250,0.25);
-    border-radius: 7px; padding: 5px 12px;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.75rem; color: #6d28d9;
-  }
-  .mockup-body {
-    padding: 28px 24px 32px;
-    background: rgba(255,255,255,0.35);
-    backdrop-filter: blur(16px);
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.82rem; line-height: 1.75;
-    color: #4b3f72;
-  }
-  .mockup-body .tag { color: #ec4899; }
-  .mockup-body .attr { color: #7c3aed; }
-  .mockup-body .str { color: #059669; }
-  .mockup-body .cm  { color: #9ca3af; }
-
-  /* ── steps ── */
-  .how {
-    max-width: 960px; margin: 100px auto 0;
-    padding: 0 28px;
-  }
-  .how-label {
-    text-align: center;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.75rem; color: #7c3aed;
-    letter-spacing: 0.12em; text-transform: uppercase;
-    margin-bottom: 12px;
-  }
-  .how h2 {
-    font-family: 'Fraunces', Georgia, serif;
-    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-    font-weight: 500; text-align: center;
-    color: #0f0a1e; margin-bottom: 44px;
-    letter-spacing: -0.01em;
-  }
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 16px;
-  }
-  .step {
-    border-radius: 18px;
-    padding: 26px 22px;
-    transition: transform .2s ease;
-  }
-  .step:hover { transform: translateY(-3px); }
-  .step-num {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.72rem; color: #7c3aed;
-    margin-bottom: 14px; opacity: 0.8;
-  }
-  .step h3 {
-    font-size: 1rem; font-weight: 600;
-    color: #1a1628; margin-bottom: 8px;
-  }
-  .step p { font-size: 0.88rem; color: #4b3f72; line-height: 1.6; }
-
-  /* ── footer ── */
-  footer {
-    max-width: 1060px; margin: 100px auto 0;
-    padding: 24px 28px 40px;
-    display: flex; justify-content: space-between; align-items: center;
-    border-top: 1px solid rgba(167,139,250,0.2);
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.78rem; color: #7c69a8;
-    flex-wrap: wrap; gap: 10px;
-  }
-  footer a { color: #7c69a8; text-decoration: none; }
-  footer a:hover { color: #7c3aed; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f3">
+  <title>Dr3amy Pages — Publish your next idea</title>
+  <meta name="description" content="Create, preview, and publish static pages with Dr3amy Pages.">
+  <link rel="icon" href="/brand.svg" type="image/svg+xml">
+  <link rel="describedby" href="/llms.txt" type="text/markdown">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/ui.css">
+  <link rel="stylesheet" href="/landing.css">
 </head>
-<body>
-
-<div class="blobs">
-  <div class="blob blob-1"></div>
-  <div class="blob blob-2"></div>
-  <div class="blob blob-3"></div>
-  <div class="blob blob-4"></div>
-</div>
-
-<header>
-  <nav>
-    <div class="brand">dr<em>3</em>amy pages</div>
-    <div class="nav-links">
-      <a class="nav-btn solid" href="/dashboard.html">Get started →</a>
-    </div>
-  </nav>
-</header>
-
-<main>
-  <section class="hero">
-    <div class="pill glass">
-      <span class="pill-dot"></span>
-      dr3amy.creepers.pro
-    </div>
-
-    <h1>Your page.<br><i>Live in seconds.</i></h1>
-
-    <p class="lede">
-      Drop in a template or paste your own HTML — Dr3amy Pages stores it in your GitHub repo and serves it instantly on this domain. No server. No deploy step. Just a link.
-    </p>
-
-    <div class="hero-actions">
-      <a class="btn-hero primary" href="/dashboard.html">Get started free</a>
-    </div>
-
-    <div class="mockup-wrap glass">
-      <div class="mockup-bar">
-        <span class="mockup-dot"></span>
-        <span class="mockup-dot"></span>
-        <span class="mockup-dot"></span>
-        <span class="mockup-url">dr3amy.creepers.pro/p/hello/</span>
+<body class="landing">
+  <header class="site-header">
+    <nav class="landing-nav" aria-label="Main navigation">
+      <a class="landing-brand" href="/">
+        <img src="/brand.svg" alt="" width="40" height="40">
+        <span>Dr3amy<span class="brand-light"> Pages</span></span>
+      </a>
+      <div class="landing-links">
+        <a href="#how-it-works">How it works</a>
+        <a href="/dashboard.html">Dashboard</a>
+        <a class="landing-nav-cta" href="/dashboard.html">Get started <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="mockup-body">
-        <span class="cm">&lt;!-- your page, live --&gt;</span><br>
-        &lt;<span class="tag">html</span>&gt;<br>
-        &nbsp;&nbsp;&lt;<span class="tag">body</span>&gt;<br>
-        &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">h1</span>&gt;<span class="str">Hello, world 🌙</span>&lt;/<span class="tag">h1</span>&gt;<br>
-        &nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="tag">p</span>&gt;<span class="str">I published this in 30 seconds.</span>&lt;/<span class="tag">p</span>&gt;<br>
-        &nbsp;&nbsp;&lt;/<span class="tag">body</span>&gt;<br>
-        &lt;/<span class="tag">html</span>&gt;
+    </nav>
+  </header>
+  <main>
+    <section class="launch-hero" aria-labelledby="launch-title">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="launch-copy">
+        <div class="launch-label"><span></span> STATIC PAGE PUBLISHING</div>
+        <h1 id="launch-title">Make it.<br><em>Make it live.</em></h1>
+        <p>Turn your HTML into a page you can share. Start with a template, edit in your browser, and publish from one workspace.</p>
+        <div class="launch-actions">
+          <a class="launch-primary" href="/dashboard.html">Start publishing <span aria-hidden="true">→</span></a>
+          <a class="launch-secondary" href="#how-it-works">How it works <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
-    </div>
-  </section>
-
-  <section class="how">
-    <p class="how-label">How it works</p>
-    <h2>Three steps, then it's done.</h2>
-    <div class="steps">
-      <div class="step glass">
-        <div class="step-num">01</div>
-        <h3>Pick a starting point</h3>
-        <p>Choose a template — minimal or link-in-bio — or drop in your own .html file.</p>
+      <div class="launch-visual" role="img" aria-label="Illustration of a published creative portfolio and its HTML editor">
+        <div class="visual-orbit orbit-one"></div>
+        <div class="visual-orbit orbit-two"></div>
+        <div class="visual-spark spark-one">✦</div>
+        <div class="visual-spark spark-two">✳</div>
+        <div class="sample-browser">
+          <div class="sample-toolbar"><i></i><i></i><i></i><span>dr3amy / studio-sol</span></div>
+          <div class="sample-page">
+            <div class="sample-nav"><strong>Studio Sol</strong><span>Portfolio &nbsp; / &nbsp; About</span></div>
+            <img src="/preview-art.svg" alt="">
+            <div class="sample-caption"><strong>Creative portfolio</strong><span>Selected work · 2026</span></div>
+          </div>
+        </div>
+        <div class="sample-code">
+          <div class="code-heading"><span>▤</span> index.html</div>
+          <div class="code-line"><b>01</b> <span>&lt;main&gt;</span></div>
+          <div class="code-line"><b>02</b> &nbsp;Hello, world</div>
+          <div class="code-line"><b>03</b> <span>&lt;/main&gt;</span></div>
+        </div>
+        <div class="sample-status"><span>✓</span> Published</div>
       </div>
-      <div class="step glass">
-        <div class="step-num">02</div>
-        <h3>Edit in the browser</h3>
-        <p>The markup is right there to edit before anything goes live. No tools, no terminal.</p>
+    </section>
+    <section class="dashboard-showcase" aria-labelledby="dashboard-showcase-title">
+      <div class="dashboard-showcase-heading">
+        <div><p class="workflow-label">DASHBOARD SHOWCASE</p><h2 id="dashboard-showcase-title">Your workspace at a glance.</h2></div>
+        <p>See how published pages are organized in Dr3amy Pages.</p>
       </div>
-      <div class="step glass">
-        <div class="step-num">03</div>
-        <h3>Publish</h3>
-        <p>One tap writes it to your GitHub repo and it's live at <code style="font-size:0.82rem;color:#7c3aed">/p/your-slug/</code>.</p>
+      <div class="dashboard-frame">
+        <div class="dashboard-frame-bar" aria-hidden="true">
+          <div class="frame-dots"><i></i><i></i><i></i></div>
+          <span>Dr3amy Pages / Dashboard</span>
+        </div>
+        <img class="dashboard-screenshot" src="/dashboard-preview.jpg" alt="Dr3amy Pages dashboard showing four sample published pages and their management controls" width="1056" height="760">
       </div>
-      <div class="step glass">
-        <div class="step-num">04</div>
-        <h3>Manage from anywhere</h3>
-        <p>The dashboard lists all your pages. View, edit, or delete — straight from Safari on iPad.</p>
+    </section>
+    <section class="workflow" id="how-it-works">
+      <div class="workflow-heading">
+        <div><p class="workflow-label">THE WORKFLOW</p><h2>From draft to live</h2></div>
+        <p>Everything you need to get a static page online.</p>
       </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <span>Dr3amy Pages — static, small, yours.</span>
-  <div style="display:flex;gap:20px">
-    <a href="/dashboard.html">Get started</a>
-  </div>
-</footer>
-
-<script src="/rigel-widget.js" defer></script>
+      <div class="workflow-grid">
+        <article class="workflow-card">
+          <div class="card-art art-template" aria-hidden="true"><div class="mini-layout"><i></i><i></i><i></i><i></i></div></div>
+          <div class="card-copy"><span>01 / START</span><h3>Choose a template</h3><p>Pick a starting point or upload your own HTML file.</p></div>
+        </article>
+        <article class="workflow-card">
+          <div class="card-art art-edit" aria-hidden="true"><div class="mini-code"><i></i><i></i><i></i></div></div>
+          <div class="card-copy"><span>02 / EDIT</span><h3>Make it yours</h3><p>Edit your markup and preview the page in your browser.</p></div>
+        </article>
+        <article class="workflow-card">
+          <div class="card-art art-publish" aria-hidden="true"><div class="mini-check">✓</div></div>
+          <div class="card-copy"><span>03 / PUBLISH</span><h3>Share your link</h3><p>Publish to your repository and manage pages in the dashboard.</p></div>
+        </article>
+      </div>
+    </section>
+    <section class="showcase" aria-labelledby="showcase-title">
+      <div class="showcase-heading">
+        <div><p class="workflow-label">TEMPLATE GALLERY</p><h2 id="showcase-title">Start with a look</h2></div>
+        <p>Explore a few ways to present your work, then customize the HTML in the dashboard.</p>
+      </div>
+      <div class="showcase-grid">
+        <article class="template-card">
+          <div class="template-art portfolio-art" aria-hidden="true">
+            <div class="template-window"><div class="template-top">STUDIO SOL <span>•••</span></div><img src="/preview-art.svg" alt=""><div class="template-lines"><i></i><i></i></div></div>
+          </div>
+          <div class="template-info"><h3>Portfolio</h3><span>Creative work</span></div>
+        </article>
+        <article class="template-card">
+          <div class="template-art links-art" aria-hidden="true">
+            <div class="template-window link-window"><div class="link-avatar"></div><b></b><i></i><i></i><i></i></div>
+          </div>
+          <div class="template-info"><h3>Link-in-bio</h3><span>Personal links</span></div>
+        </article>
+        <article class="template-card">
+          <div class="template-art event-art" aria-hidden="true">
+            <div class="template-window event-window"><div class="event-date">OCT<br><strong>24</strong></div><b></b><i></i><i></i></div>
+          </div>
+          <div class="template-info"><h3>Event</h3><span>Announcements</span></div>
+        </article>
+      </div>
+    </section>
+    <section class="editor-feature" aria-labelledby="editor-title">
+      <div class="editor-copy">
+        <p class="workflow-label">BROWSER EDITOR</p>
+        <h2 id="editor-title">Your HTML, your workspace.</h2>
+        <p>Work on your page directly in the dashboard. Set its path, edit the markup, and open a preview before you publish.</p>
+        <a class="editor-link" href="/dashboard.html">Open the dashboard <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="editor-illustration" aria-hidden="true">
+        <div class="editor-window">
+          <div class="editor-toolbar"><span>▤ &nbsp; index.html</span><span>HTML</span></div>
+          <div class="editor-code">
+            <div><b>01</b> <span>&lt;main&gt;</span></div>
+            <div><b>02</b> &nbsp; <span>&lt;h1&gt;</span> Hello, world <span>&lt;/h1&gt;</span></div>
+            <div><b>03</b> &nbsp; <span>&lt;p&gt;</span> My first page <span>&lt;/p&gt;</span></div>
+            <div><b>04</b> <span>&lt;/main&gt;</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="faq-section" aria-labelledby="faq-title">
+      <div><p class="workflow-label">GOOD TO KNOW</p><h2 id="faq-title">Common questions</h2></div>
+      <div class="faq-list">
+        <details><summary>Do I need to install anything?</summary><p>You can create and edit pages in your browser. Publishing uses your GitHub-backed repository.</p></details>
+        <details><summary>Can I upload my own HTML?</summary><p>Yes. Choose Upload file when creating a page and select an HTML file from your device.</p></details>
+        <details><summary>Can I edit a page after publishing?</summary><p>Yes. Open My Pages in the dashboard, choose Edit, and publish your changes when ready.</p></details>
+        <details><summary>Where will my page appear?</summary><p>Your page is available at the site’s <code>/p/your-page/</code> path using the slug you choose.</p></details>
+      </div>
+    </section>
+    <section class="closing-banner">
+      <div><p class="workflow-label">DR3AMY PAGES</p><h2>Ready to publish?</h2></div>
+      <a class="launch-primary" href="/dashboard.html">Get started <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+  <footer class="landing-footer"><span>Dr3amy Pages</span><a href="/dashboard.html">Open dashboard →</a></footer>
+  <script src="/rigel-widget.js" defer></script>
 </body>
 </html>
