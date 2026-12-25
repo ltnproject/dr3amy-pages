@@ -67,6 +67,7 @@
   ];
 
   const CODE_SUGGESTIONS = [
+    "/api — set or remove your provider key",
     "Write a Python function to debounce calls",
     "Explain this error: TypeError: undefined is not a function",
     "Refactor a nested loop into something cleaner",
@@ -103,6 +104,29 @@
     },
   };
 
+  // BYOK settings stay in this browser's localStorage. They are never added
+  // to chat history or sent to the shared Rigel Worker.
+  const BYOK_KEY = "rigel:byok:v1";
+  const BYOK_PROVIDERS = {
+    groq: { label: "Groq", endpoint: "https://api.groq.com/openai/v1/chat/completions", model: "openai/gpt-oss-120b" },
+    openai: { label: "OpenAI", endpoint: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini" },
+    openrouter: { label: "OpenRouter", endpoint: "https://openrouter.ai/api/v1/chat/completions", model: "openrouter/free" },
+  };
+  function loadByok() {
+    try {
+      const value = JSON.parse(localStorage.getItem(BYOK_KEY) || "null");
+      return value && BYOK_PROVIDERS[value.provider] && typeof value.key === "string"
+        ? { provider: value.provider, key: value.key, model: String(value.model || BYOK_PROVIDERS[value.provider].model).slice(0, 120) }
+        : null;
+    } catch { return null; }
+  }
+  function saveByok(value) {
+    localStorage.setItem(BYOK_KEY, JSON.stringify(value));
+  }
+  function clearByok() {
+    localStorage.removeItem(BYOK_KEY);
+  }
+
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -110,7 +134,7 @@
     return n;
   };
 
-  const TOKEN_RE = /\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|hf_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,})\b/g;
+  const TOKEN_RE = /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|hf_[A-Za-z0-9]{20,}|gsk_[A-Za-z0-9]{20,}|sk-or-v1-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{20,})\b/g;
   const redactSecrets = (t) => t.replace(TOKEN_RE, "[removed]");
 
   // Same sign-in state the dashboard uses.
@@ -717,6 +741,16 @@
   .copy:hover { background: rgba(255,255,255,.26); }
   .copy:focus-visible { outline: 2px solid #bd75ff; outline-offset: 1px; }
   .msg.note { font-size: 12.5px; color: var(--muted); background: rgba(124,58,237,.06); border-color: transparent; }
+  .msg.api-settings { align-self: stretch; max-width: 100%; white-space: normal; padding: 14px; }
+  .api-title { display: block; font-size: 14px; margin-bottom: 3px; }
+  .api-copy, .api-status { color: var(--muted); font-size: 12px; line-height: 1.45; margin-bottom: 10px; }
+  .api-label { display: block; color: var(--ink); font-size: 12px; font-weight: 600; margin: 9px 0; }
+  .api-control { display: block; width: 100%; margin-top: 4px; padding: 9px 10px; border: 1px solid rgba(124,58,237,.2); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 13px; }
+  .api-control:focus { outline: 2px solid rgba(124,58,237,.35); border-color: var(--accent); }
+  .api-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }
+  .api-status { margin: 0; }
+  .api-status.ok { color: #166534; }
+  .api-status.bad { color: #991b1b; }
   .actions { align-self: flex-start; display: flex; flex-wrap: wrap; gap: 6px; margin-top: -4px; animation: rise .25s ease both; }
   .act, .xbtn {
     border: 0; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600;
@@ -1206,11 +1240,12 @@
 
     function applyMode() {
       const c = cfg();
-      subText.textContent = c.model;
+      const savedByok = mode === "code" ? loadByok() : null;
+      subText.textContent = savedByok ? `Rigel Work · ${BYOK_PROVIDERS[savedByok.provider].label}` : c.model;
       input.placeholder = c.placeholder;
       input.maxLength = c.maxChars;
       input.setAttribute("aria-label", c.placeholder.replace("…", ""));
-      fine.textContent = `${c.model} can make mistakes. Verify important info.`;
+      fine.textContent = `${savedByok ? `${BYOK_PROVIDERS[savedByok.provider].label} · ${savedByok.model}` : c.model} can make mistakes. Verify important info.`;
       panel.setAttribute("aria-label", `Rigel assistant, ${c.label} tab`);
       tabBtns.forEach((b) => {
         const on = b.dataset.mode === mode;
@@ -1230,6 +1265,92 @@
     }
     tabBtns.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
 
+    function showApiSettings() {
+      clearEmpty();
+      const old = log.querySelector(".api-settings");
+      if (old) old.closest(".msg")?.remove();
+
+      const card = el("div", "msg bot api-settings");
+      card.setAttribute("role", "group");
+      card.setAttribute("aria-label", "Rigel Work API key settings");
+      card.appendChild(el("strong", "api-title", "Use your own API key"));
+      card.appendChild(el("p", "api-copy", "Saved in this browser. Work requests go straight to your provider. Site scripts can read browser storage, so use a limited key."));
+
+      const saved = loadByok();
+      const providerLabel = el("label", "api-label", "Provider");
+      const provider = el("select", "api-control");
+      Object.entries(BYOK_PROVIDERS).forEach(([id, config]) => {
+        const option = el("option", "", config.label);
+        option.value = id;
+        provider.appendChild(option);
+      });
+      provider.value = saved?.provider || "groq";
+      providerLabel.appendChild(provider);
+
+      const modelLabel = el("label", "api-label", "Model");
+      const model = el("input", "api-control");
+      model.type = "text";
+      model.autocomplete = "off";
+      model.spellcheck = false;
+      model.maxLength = 120;
+      model.placeholder = BYOK_PROVIDERS[provider.value].model;
+      model.value = saved?.model || "";
+      modelLabel.appendChild(model);
+
+      const keyLabel = el("label", "api-label", "API key");
+      const key = el("input", "api-control");
+      key.type = "password";
+      key.autocomplete = "new-password";
+      key.spellcheck = false;
+      key.placeholder = saved ? "Saved key (enter to replace)" : "Paste your provider key";
+      keyLabel.appendChild(key);
+
+      const actions = el("div", "api-actions");
+      const save = el("button", "act", saved ? "Update key" : "Save key");
+      save.type = "button";
+      const remove = el("button", "ghost", "Remove saved key");
+      remove.type = "button";
+      remove.hidden = !saved;
+      const status = el("p", "api-status");
+      actions.append(save, remove);
+      card.append(providerLabel, modelLabel, keyLabel, actions, status);
+      log.appendChild(card);
+      scrollDown();
+
+      provider.addEventListener("change", () => {
+        model.placeholder = BYOK_PROVIDERS[provider.value].model;
+      });
+      save.addEventListener("click", () => {
+        const secret = key.value.trim() || (saved?.provider === provider.value ? saved.key : "");
+        const modelName = model.value.trim() || BYOK_PROVIDERS[provider.value].model;
+        if (!secret) {
+          status.textContent = "Paste an API key first.";
+          status.className = "api-status bad";
+          key.focus();
+          return;
+        }
+        try {
+          saveByok({ provider: provider.value, model: modelName, key: secret });
+          applyMode();
+          status.textContent = "Saved on this browser. Your key is not sent to Rigel's Worker.";
+          status.className = "api-status ok";
+          key.value = "";
+          key.placeholder = "Saved key (enter to replace)";
+          save.textContent = "Update key";
+          remove.hidden = false;
+        } catch {
+          status.textContent = "Couldn't save this key in browser storage.";
+          status.className = "api-status bad";
+        }
+      });
+      remove.addEventListener("click", () => {
+        clearByok();
+        applyMode();
+        card.remove();
+        say("/api", "Saved provider key removed from this browser.");
+      });
+    }
+
     function errorMessage(status) {
       if (status === 429) return "You're sending messages too fast. Give it a moment and try again.";
       if (status === 403) return "Rigel isn't available from this page.";
@@ -1240,6 +1361,12 @@
     async function ask(text, isRetry = false) {
       text = (text || "").trim();
       if (!text || busy) return;
+
+      if (!isRetry && mode === "code" && /^\/api\s*$/i.test(text)) {
+        addBubble("user", "/api");
+        showApiSettings();
+        return;
+      }
 
       // Never let a pasted token leave the browser.
       const safe = redactSecrets(text);
@@ -1303,26 +1430,50 @@
       const timer = setTimeout(() => controller.abort(), c.timeout);
 
       try {
-        const res = await fetch(`${c.api}/v1/chat`, {
-          method: "POST",
-          mode: "cors",
-          credentials: "omit",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: text,
-            history: forServer(history.slice(-c.turns)),
-            ...(c.newTokens ? { max_new_tokens: c.newTokens } : {}),
-          }),
-          signal: controller.signal,
-        });
-        if (!res.ok) throw Object.assign(new Error("http"), { status: res.status });
-
-        const data = await res.json();
-        const reply = typeof data.reply === "string" && data.reply.trim()
-          ? data.reply
-          : "I couldn't generate a response. Please try again.";
-
-        const actions = Array.isArray(data.actions) ? data.actions.slice(0, 2) : [];
+        const savedByok = mode === "code" ? loadByok() : null;
+        let reply;
+        let actions = [];
+        if (savedByok) {
+          const provider = BYOK_PROVIDERS[savedByok.provider];
+          const res = await fetch(provider.endpoint, {
+            method: "POST",
+            mode: "cors",
+            credentials: "omit",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${savedByok.key}` },
+            body: JSON.stringify({
+              model: savedByok.model,
+              messages: [
+                { role: "system", content: "You are Rigel Work, a practical coding assistant. Help with code, debugging, and explanations. Keep answers clear and put code in fenced blocks." },
+                ...forServer(history.slice(-c.turns)),
+                { role: "user", content: text },
+              ],
+              max_tokens: c.newTokens || 2048,
+              stream: false,
+            }),
+            signal: controller.signal,
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw Object.assign(new Error(data?.error?.message || "Provider request failed"), { status: res.status });
+          reply = data?.choices?.[0]?.message?.content;
+        } else {
+          const res = await fetch(`${c.api}/v1/chat`, {
+            method: "POST",
+            mode: "cors",
+            credentials: "omit",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: text,
+              history: forServer(history.slice(-c.turns)),
+              ...(c.newTokens ? { max_new_tokens: c.newTokens } : {}),
+            }),
+            signal: controller.signal,
+          });
+          if (!res.ok) throw Object.assign(new Error("http"), { status: res.status });
+          const data = await res.json();
+          reply = data.reply;
+          actions = Array.isArray(data.actions) ? data.actions.slice(0, 2) : [];
+        }
+        if (typeof reply !== "string" || !reply.trim()) reply = "I couldn't generate a response. Please try again.";
         typing.remove();
         addBubble("assistant", reply, actions);
         history.push({ role: "user", content: text }, { role: "assistant", content: reply, actions });
@@ -1334,7 +1485,7 @@
         const b = el("div", "msg bot err");
         b.appendChild(el("div", "", e.name === "AbortError"
           ? "Rigel took too long to respond."
-          : errorMessage(e.status)));
+          : e.message && e.message !== "http" ? e.message : errorMessage(e.status)));
         const retry = el("button", "retry", "Retry");
         retry.type = "button";
         retry.addEventListener("click", () => { b.remove(); ask(text, true); });

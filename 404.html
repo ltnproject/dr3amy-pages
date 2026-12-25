@@ -1,96 +1,219 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page not found — Dr3amy Pages</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,340;0,9..144,560;1,9..144,420&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --night: #0c0a16;
-    --panel: #161225;
-    --line: #2a2440;
-    --ink: #f1eefc;
-    --dim: #9a92b8;
-    --violet: #a78bfa;
-    --pink: #ff8fb1;
-    --mono: 'IBM Plex Mono', ui-monospace, monospace;
-    --serif: 'Fraunces', Georgia, serif;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background: var(--night);
-    color: var(--ink);
-    font-family: ui-sans-serif, system-ui, sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 24px;
-    position: relative;
-    overflow: hidden;
-  }
-  .sky {
-    position: fixed; inset: 0; z-index: 0;
-    background:
-      radial-gradient(600px 400px at 20% 20%, rgba(167,139,250,0.18), transparent 60%),
-      radial-gradient(600px 400px at 80% 70%, rgba(255,143,177,0.12), transparent 60%);
-  }
-  main { position: relative; z-index: 1; max-width: 460px; }
-  .moon {
-    font-size: 2.6rem;
-    display: inline-block;
-    margin-bottom: 18px;
-    filter: drop-shadow(0 0 24px rgba(167,139,250,0.6));
-    animation: float 4s ease-in-out infinite;
-  }
-  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-  .code {
-    font-family: var(--mono);
-    color: var(--dim);
-    font-size: 0.85rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    margin-bottom: 14px;
-  }
-  h1 {
-    font-family: var(--serif);
-    font-weight: 540;
-    font-size: clamp(1.8rem, 6vw, 2.6rem);
-    margin: 0 0 14px;
-    line-height: 1.15;
-  }
-  h1 i { font-style: italic; color: var(--violet); }
-  p {
-    color: var(--dim);
-    line-height: 1.6;
-    margin: 0 0 30px;
-  }
-  a.btn {
-    font-family: var(--mono);
-    font-size: 0.88rem;
-    text-decoration: none;
-    color: #170f28;
-    background: linear-gradient(135deg, var(--violet), var(--pink));
-    padding: 13px 26px;
-    border-radius: 10px;
-    font-weight: 600;
-    display: inline-block;
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f3">
+  <title>Page not found — Dr3amy Pages</title>
+  <meta name="description" content="The page you requested could not be found.">
+  <link rel="icon" href="/brand.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/ui.css">
+  <style>
+    body.error-page {
+      min-height: 100vh;
+      margin: 0;
+      background: #f7f6f3;
+      color: var(--ui-ink);
+      font-family: var(--ui-font);
+    }
+    .error-page * { box-sizing: border-box; }
+    .error-nav {
+      width: min(1376px, calc(100% - 80px));
+      min-height: 84px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .error-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: #201e2a;
+      text-decoration: none;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -.065em;
+    }
+    .error-brand img {
+      display: block;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+    }
+    .error-brand span span { font-weight: 500; }
+    .error-nav-link {
+      color: #57545e;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 180ms var(--ui-ease);
+    }
+    .error-nav-link:hover { color: var(--ui-purple); }
+    .error-main {
+      width: min(1376px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 16px 0 32px;
+    }
+    .error-card {
+      position: relative;
+      isolation: isolate;
+      min-height: 526px;
+      overflow: hidden;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: white;
+      background:
+        radial-gradient(ellipse at 50% 20%, rgba(168, 149, 255, .22), transparent 42%),
+        linear-gradient(115deg, #171527, #201c37 70%, #29234b);
+      animation: ui-enter 320ms var(--ui-enter) both;
+    }
+    .error-grid {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: .24;
+      background-image:
+        linear-gradient(rgba(156, 137, 226, .18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(156, 137, 226, .18) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at center, black 0%, transparent 72%);
+    }
+    .error-orbit {
+      position: absolute;
+      width: 560px;
+      height: 560px;
+      border: 1px solid rgba(168, 149, 255, .12);
+      border-radius: 50%;
+      z-index: -1;
+      transform: rotate(-18deg);
+    }
+    .error-orbit::before,
+    .error-orbit::after {
+      content: "";
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #bbaaff;
+      box-shadow: 0 0 18px rgba(187, 170, 255, .75);
+    }
+    .error-orbit::before { top: 22%; left: 8%; }
+    .error-orbit::after { right: 9%; bottom: 20%; background: #f3b492; }
+    .error-content {
+      width: min(620px, calc(100% - 48px));
+      padding: 56px 24px;
+    }
+    .error-code {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 24px;
+      padding: 7px 11px;
+      border: 1px solid #514766;
+      border-radius: 999px;
+      background: rgba(26, 42, 82, .72);
+      color: #d9d4ff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .error-code i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #a99aff;
+    }
+    .error-card h1 {
+      margin: 0;
+      color: white;
+      font-size: clamp(46px, 7vw, 78px);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -.065em;
+    }
+    .error-card h1 em {
+      display: block;
+      margin-top: 8px;
+      color: #bcaaff;
+      font-style: normal;
+    }
+    .error-card p {
+      max-width: 500px;
+      margin: 22px auto 28px;
+      color: #c6cee1;
+      font-size: clamp(16px, 1.6vw, 19px);
+      line-height: 1.55;
+    }
+    .error-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .error-actions a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 48px;
+      padding: 12px 18px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 180ms var(--ui-ease), border-color 180ms var(--ui-ease), transform 180ms var(--ui-ease);
+    }
+    .error-actions a:active { transform: scale(.985); }
+    .error-primary { background: #aa95ff; color: #171527; }
+    .error-primary:hover { background: #c1b2ff; transform: translateY(-2px); }
+    .error-secondary { color: #eeeafc; border-color: #5c536e !important; background: rgba(255, 255, 255, .03); }
+    .error-secondary:hover { background: rgba(255, 255, 255, .09); transform: translateY(-2px); }
+    @media (max-width: 600px) {
+      .error-nav { width: calc(100% - 32px); min-height: 68px; }
+      .error-brand { font-size: 19px; }
+      .error-brand img { width: 34px; height: 34px; border-radius: 9px; }
+      .error-nav-link { display: none; }
+      .error-main { width: calc(100% - 32px); padding-top: 8px; }
+      .error-card { min-height: 560px; border-radius: 18px; }
+      .error-content { width: calc(100% - 32px); padding: 48px 0; }
+      .error-card h1 { font-size: clamp(40px, 13vw, 58px); }
+      .error-actions { flex-direction: column; }
+      .error-actions a { width: 100%; }
+    }
+  </style>
 </head>
-<body>
-<div class="sky"></div>
-<main>
-  <span class="moon">🌙</span>
-  <div class="code">404</div>
-  <h1>This page hasn't been <i>dreamt up</i> yet.</h1>
-  <p>Whatever you were looking for isn't published under this path — or the dream ended before it got here.</p>
-  <a class="btn" href="/">Back to Dr3amy Pages</a>
-</main>
+<body class="error-page">
+  <header>
+    <nav class="error-nav" aria-label="Main navigation">
+      <a class="error-brand" href="/">
+        <img src="/brand.svg" alt="" width="40" height="40">
+        <span>Dr3amy <span>Pages</span></span>
+      </a>
+      <a class="error-nav-link" href="/dashboard.html">Open dashboard</a>
+    </nav>
+  </header>
+  <main class="error-main">
+    <section class="error-card" aria-labelledby="error-title">
+      <div class="error-grid" aria-hidden="true"></div>
+      <div class="error-orbit" aria-hidden="true"></div>
+      <div class="error-content">
+        <div class="error-code"><i aria-hidden="true"></i> Error 404</div>
+        <h1 id="error-title">Page not found.<em>Nothing to publish here.</em></h1>
+        <p>The address may be out of date, or the page may not have been published yet.</p>
+        <div class="error-actions">
+          <a class="error-primary" href="/">Back to home <span aria-hidden="true">→</span></a>
+          <a class="error-secondary" href="/dashboard.html">Open dashboard</a>
+        </div>
+      </div>
+    </section>
+  </main>
 </body>
 </html>

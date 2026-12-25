@@ -41,11 +41,11 @@ Help the user write, debug, and refactor code. Be precise and practical. \
 Always put code in fenced code blocks with the correct language tag. \
 Explain your reasoning briefly after the code.`;
 
-const BYOK_MESSAGE = (guidePath) =>
+const BYOK_MESSAGE = () =>
   `Rigel's free Work model is at capacity right now (both the primary and backup models ` +
   `returned errors), so I can't answer this one. ` +
-  `You can keep working by bringing your own API key — ChatGPT, Claude, OpenRouter, or Google AI Studio ` +
-  `all work. The guide below walks through getting a key and wiring it in.`;
+  `You can keep working by bringing your own Groq, OpenAI, or OpenRouter API key. Open Rigel's Work tab ` +
+  `and send /api to save a key in this browser. The key goes directly to your provider, not this Worker.`;
 
 // ── CORS helpers ────────────────────────────────────────────────────────────
 
@@ -179,8 +179,8 @@ export default {
 
     // 3. Both failed — redirect to BYOK guide instead of a hard error
     if (!reply) {
-      return chatReply(origin, BYOK_MESSAGE(guidePath), [
-        { label: "Bring your own API key", href: guidePath },
+      return chatReply(origin, BYOK_MESSAGE(), [
+        { label: "How to set your API key", href: guidePath },
       ]);
     }
 

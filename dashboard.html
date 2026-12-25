@@ -276,7 +276,7 @@
       <div class="panel glass">
         <p class="panel-title">Path</p>
         <input type="text" id="slug" placeholder="my-page">
-        <div class="prefix">dr3amy.creepers.pro/p/<span id="slugPreview">my-page</span>/</div>
+        <div class="prefix">dr3amy.creepers.pro/p/<span id="ownerPreview">your-github-name</span>/<span id="slugPreview">my-page</span>/</div>
       </div>
 
       <div class="panel glass">
@@ -591,6 +591,8 @@ function saveAuth(owner, token) {
   localStorage.setItem("ghToken", token);
   localStorage.setItem("ghOwner", owner);
   state.token = token; state.owner = owner;
+  const ownerPreview = document.getElementById("ownerPreview");
+  if (ownerPreview) ownerPreview.textContent = owner;
 }
 function clearAuth() {
   localStorage.removeItem("ghToken"); localStorage.removeItem("ghOwner");
@@ -698,9 +700,9 @@ async function loadPages() {
     if (dirs.length === 0) { renderEmpty(); return; }
     list.innerHTML = `<div class="pages-grid">${dirs.map(dir => {
       const slug = dir.name;
-      const url = `${BASE_URL}/p/${slug}/`;
+      const url = `${BASE_URL}/p/${encodeURIComponent(state.owner)}/${slug}/`;
       return `<div class="page-card glass" id="card-${slug}">
-        <div class="page-info"><div class="page-slug">/p/${slug}/</div><div class="page-url">${url}</div></div>
+        <div class="page-info"><div class="page-slug">/p/${state.owner}/${slug}/</div><div class="page-url">${url}</div></div>
         <div class="page-actions">
           <a class="btn-icon" href="${url}" target="_blank">↗ View</a>
           <button class="btn-icon" onclick="editPage('${slug}')">✎ Edit</button>
@@ -880,7 +882,7 @@ document.getElementById("publishBtn").addEventListener("click", async () => {
   setStatus("Publishing…");
   try {
     await publishToGitHub({ slug, html });
-    const url = `${BASE_URL}/p/${slug}/`;
+    const url = `${BASE_URL}/p/${encodeURIComponent(state.owner)}/${slug}/`;
     setStatus("", "ok");
     document.getElementById("status").innerHTML = `Published → <a class="result" href="${url}" target="_blank">${url}</a> (live in ~30–60s)`;
     editingSlug = null;
@@ -909,7 +911,7 @@ function showToast(msg, type = "ok") {
   loadSaved();
   if (state.token && state.owner) showApp();
   else document.getElementById("loginScreen").style.display = "flex";
-  if (state.owner) document.getElementById("loginOwner").value = state.owner;
+  if (state.owner) { document.getElementById("loginOwner").value = state.owner; const ownerPreview = document.getElementById("ownerPreview"); if (ownerPreview) ownerPreview.textContent = state.owner; }
 })();
 </script>
 <script src="/rigel-widget.js" defer></script>

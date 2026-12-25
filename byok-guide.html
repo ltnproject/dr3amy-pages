@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bring your own API key — Dr3amy Pages</title>
-<meta name="description" content="How to use your own ChatGPT, Claude, OpenRouter, or Google AI Studio API key with Rigel Work when the free models are busy.">
+<meta name="description" content="Set up a provider API key for Rigel Work using the /api command. Your key stays in this browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -82,109 +82,69 @@
   <a class="back" href="/">← Dr3amy Pages</a>
   <h1>Bring your own API key</h1>
   <p class="lede">
-    Rigel's Work (Code) tab runs on free, shared Groq models. When both the primary model
-    (<code>openai/gpt-oss-120b</code>) and its backup (<code>llama-3.3-70b-versatile</code>) are
-    unavailable — usually a rate limit during busy periods — Rigel will say so and link here.
-    This page shows you how to get your own key from a few providers and wire it into your own
-    copy of the proxy Worker, so you're never blocked by shared capacity.
+    You can use Rigel's shared Work model or connect your own key from Groq, OpenAI, or OpenRouter.
+    In Rigel's <strong>Work</strong> tab, send <code>/api</code> to open the settings card, choose a
+    provider and model, paste your key, and save. The setting is kept in this browser and only used
+    for Work requests.
   </p>
 
   <section>
     <h2>1. Get a key</h2>
-    <p class="sub">Pick whichever provider you already use, or whichever is cheapest for your usage. Any one of these is enough.</p>
+    <p class="sub">Create a key with the provider you want. Check its current limits and billing before using it.</p>
     <div class="providers">
       <div class="card glass">
         <h3>ChatGPT API</h3>
         <span class="pill">OpenAI</span>
         <ol>
-          <li>Sign in at platform.openai.com</li>
-          <li>Open API keys, create a new secret key</li>
-          <li>Add billing — the API is pay-as-you-go, separate from a ChatGPT Plus subscription</li>
+          <li>Open API keys and create a secret key</li>
+          <li>Set a project or usage limit if available</li>
+          <li>API usage is billed separately from a ChatGPT subscription</li>
         </ol>
         <a class="keylink" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">platform.openai.com/api-keys →</a>
-      </div>
-      <div class="card glass">
-        <h3>Claude API</h3>
-        <span class="pill">Anthropic</span>
-        <ol>
-          <li>Sign in at console.anthropic.com</li>
-          <li>Open API Keys, create a key</li>
-          <li>Add credit under Billing to activate it</li>
-        </ol>
-        <a class="keylink" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer">console.anthropic.com/settings/keys →</a>
       </div>
       <div class="card glass">
         <h3>OpenRouter</h3>
         <span class="pill">Multi-model router</span>
         <ol>
-          <li>Sign in at openrouter.ai</li>
-          <li>Open Keys, create a key</li>
-          <li>One key gives you access to dozens of models, including free-tier ones</li>
+          <li>Create a key in OpenRouter's Keys page</li>
+          <li>Choose a model in Rigel's settings</li>
+          <li>Some models are free; others use credits</li>
         </ol>
         <a class="keylink" href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/keys →</a>
       </div>
       <div class="card glass">
-        <h3>Google AI Studio</h3>
-        <span class="pill">Gemini</span>
+        <h3>Groq</h3>
+        <span class="pill">Fast hosted models</span>
         <ol>
-          <li>Sign in at aistudio.google.com</li>
-          <li>Open Get API key, create a key</li>
-          <li>Has a free tier with daily rate limits</li>
+          <li>Create a key in the Groq console</li>
+          <li>Use the suggested model or enter another supported model</li>
+          <li>Check current limits in your account</li>
         </ol>
-        <a class="keylink" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/app/apikey →</a>
-        <p class="note">Gemini's API expects the key as a query parameter or an <code>x-goog-api-key</code> header, not a Bearer token — see the note below.</p>
+        <a class="keylink" href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com/keys →</a>
       </div>
     </div>
   </section>
 
   <section>
-    <h2>2. Wire it into your own Worker</h2>
-    <p class="sub">Fork the repo, deploy a second small Worker with your key as a secret, then point the widget at it. Never put a key directly in client-side code.</p>
+    <h2>2. Connect it in Rigel</h2>
+    <p class="sub">You don't need to fork the repo or deploy a Worker.</p>
     <ol class="steps">
-      <li>In your fork, copy <code>worker-ai.js</code> to e.g. <code>worker-byok.js</code> and set <code>UPSTREAM_URL</code> to your provider's chat-completions endpoint.</li>
-      <li>Deploy it with its own <code>wrangler.toml</code> and store your key as a secret — <strong>never</strong> hardcode it:
-        <pre>wrangler secret put API_KEY --config wrangler-byok.toml</pre>
-      </li>
-      <li>Point <code>RIGEL_CODE_API</code> in <code>rigel-widget.js</code> at your new Worker's URL.</li>
+      <li>Open the Rigel widget and select the <strong>Work</strong> tab.</li>
+      <li>Type <code>/api</code> and send it. Rigel opens the API settings card.</li>
+      <li>Pick Groq, OpenAI, or OpenRouter. Enter a model name, or keep the suggested default.</li>
+      <li>Paste your provider key into the password field and choose <strong>Save key</strong>.</li>
+      <li>Send a normal coding request. To change providers or remove the saved key, send <code>/api</code> again.</li>
     </ol>
-
-    <pre><span class="c">// minimal proxy shape — same pattern as the site's existing worker.js</span>
-const ALLOWED_ORIGIN = "https://dr3amy.creepers.pro";
-
-export default {
-  async fetch(request, env) {
-    <span class="c">// ...origin / referer checks, same as worker-ai.js...</span>
-
-    const response = await fetch(env.UPSTREAM_URL, {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${env.API_KEY}`,
-        "Content-Type": "application/json"
-      },
-      body: await request.text()
-    });
-
-    return new Response(response.body, {
-      status: response.status,
-      headers: {
-        "Content-Type": response.headers.get("Content-Type") || "application/json",
-        "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
-        "Vary": "Origin"
-      }
-    });
-  }
-};</pre>
-
     <div class="warn">
-      <strong>Google AI Studio is the exception.</strong> Gemini's REST API doesn't take an
-      <code>Authorization: Bearer</code> header — it wants the key as <code>?key=...</code> on the
-      URL or an <code>x-goog-api-key</code> header, and the request/response shape differs from the
-      OpenAI-style format Groq, OpenAI and OpenRouter share. If you pick Gemini, adjust the
-      <code>fetch</code> call accordingly rather than reusing the template above as-is.
+      <strong>About local storage:</strong> Rigel stores the key in this browser's site storage. It is
+      not encrypted, and scripts running on this site can access it. Use a key with a small usage
+      limit, don't save it on a shared device, and remove it when you're finished. Your key is sent
+      directly to the provider for Work requests; it is not sent to Rigel's shared Worker. API use
+      may cost money depending on your provider, model, and account.
     </div>
   </section>
 
-  <footer>Rigel points here automatically when the free Work models are both unavailable.</footer>
+  <footer>Saved settings stay in this browser until you remove them or clear this site's storage.</footer>
 </main>
 </body>
 </html>

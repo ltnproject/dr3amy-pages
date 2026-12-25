@@ -15,9 +15,9 @@ Create, customize, and publish static websites in seconds. Dr3amy Pages stores y
 
 Your website will be available at:
 
-`https://dr3amy.creepers.pro/p/<slug>/`
+`https://dr3amy.creepers.pro/p/<github-owner>/<slug>/`
 
-Publishing usually takes 30–60 seconds.
+The Cloudflare Worker serves each page from the public `p/<slug>/` folder in that owner's `dr3amy-pages` repository. The repository must be public so visitors can load pages without exposing a GitHub token.
 
 ## 🎨 Templates
 
