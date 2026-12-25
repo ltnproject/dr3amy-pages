@@ -67,7 +67,7 @@
   ];
 
   const CODE_SUGGESTIONS = [
-    "/api — set or remove your provider key",
+    { label: "Set or remove your API key", prompt: "/api" },
     "Write a Python function to debounce calls",
     "Explain this error: TypeError: undefined is not a function",
     "Refactor a nested loop into something cleaner",
@@ -1212,9 +1212,11 @@
       box.appendChild(el("p", "", cfg().blurb));
       const chips = el("div", "chips");
       cfg().suggestions.forEach((s) => {
-        const c = el("button", "chip", s);
+        const label = typeof s === "string" ? s : s.label;
+        const prompt = typeof s === "string" ? s : s.prompt;
+        const c = el("button", "chip", label);
         c.type = "button";
-        c.addEventListener("click", () => ask(s));
+        c.addEventListener("click", () => ask(prompt));
         chips.appendChild(c);
       });
       box.appendChild(chips);
