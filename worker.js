@@ -1,19 +1,17 @@
 /**
  * Dr3amy Pages — OAuth backend (Worker)
  * ------------------------------------------------------------
- * This Worker does ONE job: GitHub OAuth. It is NOT what serves
- * dr3amy.creepers.pro — that's GitHub Pages, serving straight from the
- * dr3amy-pages repo. This Worker lives on its own workers.dev URL and
- * exists purely so the client secret never has to touch the browser.
+ * Serves static site assets, public pages stored in users' GitHub repos,
+ * and handles GitHub OAuth.
  *
  * Flow:
- *   dashboard.html (on GitHub Pages)
+ *   dashboard.html (served by this Worker)
  *     → links to   https://<this-worker>.workers.dev/auth/github
  *     → Worker redirects to GitHub's real authorize screen
  *     → GitHub redirects back to  .../auth/callback  (still this Worker)
  *     → Worker exchanges the code for a token server-side (secret stays here)
  *     → Worker redirects to  https://dr3amy.creepers.pro/dashboard.html?gh_token=...&gh_login=...
- *     → dashboard.html (back on GitHub Pages) picks up the token and signs in
+ *     → dashboard.html picks up the token and signs in
  *
  * Required Worker secrets:
  *   GITHUB_CLIENT_ID
@@ -22,15 +20,49 @@
  * The GitHub OAuth App's "Authorization callback URL" must be set to
  * this Worker's own URL + /auth/callback — e.g.
  *   https://dr3amy-pages.<your-subdomain>.workers.dev/auth/callback
- * NOT dr3amy.creepers.pro, since this Worker doesn't serve that domain.
+ * The Worker serves the site and published pages on the configured domain.
  */
 
-// Where to send people back to once sign-in is done — the real site, on GitHub Pages.
 const SITE_URL = "https://dr3amy.creepers.pro";
+
+function safePart(value) {
+  return /^[a-zA-Z0-9_.-]+$/.test(value) && value !== "." && value !== "..";
+}
+
+async function servePublishedPage(owner, slug, remainder) {
+  if (!safePart(owner) || !safePart(slug) || (remainder && remainder.split("/").some((part) => !safePart(part)))) {
+    return new Response("Not Found", { status: 404 });
+  }
+  const path = remainder || "index.html";
+  const upstream = `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/dr3amy-pages/main/p/${encodeURIComponent(slug)}/${path.split("/").map(encodeURIComponent).join("/")}`;
+  const response = await fetch(upstream);
+  if (!response.ok) return new Response("Page not found. Check that the repository is public and the page was published.", { status: 404 });
+  const headers = new Headers(response.headers);
+  const extension = path.split(".").pop().toLowerCase();
+  const contentTypes = {
+    html: "text/html; charset=utf-8", htm: "text/html; charset=utf-8",
+    css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8",
+    json: "application/json; charset=utf-8", svg: "image/svg+xml",
+    png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif",
+    webp: "image/webp", ico: "image/x-icon", txt: "text/plain; charset=utf-8",
+    woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", mp4: "video/mp4",
+  };
+  headers.set("Content-Type", contentTypes[extension] || "application/octet-stream");
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Cache-Control", "public, max-age=60, s-maxage=300");
+  return new Response(response.body, { status: 200, headers });
+}
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    // Published URLs include the GitHub owner because each person's page is
+    // stored in their own repository: /p/<owner>/<slug>/[asset path].
+    const pageMatch = url.pathname.match(/^\/p\/([^/]+)\/([^/]+)(?:\/(.*))?\/?$/);
+    if (pageMatch && request.method === "GET") {
+      return servePublishedPage(pageMatch[1], pageMatch[2], pageMatch[3] || "");
+    }
 
     // ── Kick off GitHub's authorize screen ──
     if (url.pathname === "/auth/github") {
@@ -91,7 +123,6 @@ export default {
       }
     }
 
-    // Anything else on this Worker isn't used for anything — it's not the site.
-    return new Response("Dr3amy Pages auth backend. The site itself is at " + SITE_URL, { status: 200 });
+    return env.ASSETS.fetch(request);
   },
 };
